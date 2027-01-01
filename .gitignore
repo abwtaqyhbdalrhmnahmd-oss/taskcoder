@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+config.json
+.env
+saved_tasks/
+dist/
+build/
+*.spec
