@@ -24,8 +24,40 @@ def _normalize(text: str) -> str:
 
 TEMPLATES: list[OfflineTemplate] = [
     OfflineTemplate(
+        name="رسالة ترحيبية (Welcome / Hello World)",
+        keywords=(
+            "ترحيب",
+            "ترحيبيه",
+            "رساله ترحيب",
+            "اهلا",
+            "مرحبا",
+            "hello",
+            "welcome",
+            "greeting",
+            "هاي",
+            "السلام عليكم",
+        ),
+        code='''name = input("Enter your name (or press Enter to skip): ").strip()
+
+if name:
+    print(f"Welcome, {name}! Have a great day!")
+else:
+    print("Hello! Welcome to Python programming!")
+''',
+    ),
+    OfflineTemplate(
+        name="طباعة الاسم والعمر",
+        keywords=("اسمك وعمرك", "الاسم والعمر", "الاسم والسن", "name and age", "اسمي", "بيانات شخص"),
+        code='''name = input("Enter your name: ").strip()
+age = int(input("Enter your age: "))
+
+print(f"Hello {name}, you are {age} years old.")
+print(f"In 5 years, you will be {age + 5} years old.")
+''',
+    ),
+    OfflineTemplate(
         name="جمع وضرب رقمين",
-        keywords=("رقمين", "اجمع", "تجمع", "جمع", "اضرب", "تضرب", "ضرب", "sum", "product", "add", "multiply"),
+        keywords=("اجمع رقمين", "جمع رقمين", "ضرب رقمين", "اجمع", "تجمع", "جمع", "اضرب", "تضرب", "ضرب", "sum", "product", "add", "multiply"),
         code='''num1 = float(input("Enter the first number: "))
 num2 = float(input("Enter the second number: "))
 
@@ -243,6 +275,42 @@ print("Descending:", sorted(numbers, reverse=True))
 print("Binary:", bin(n)[2:] if n >= 0 else "-" + bin(n)[3:])
 print("Octal:", oct(n)[2:] if n >= 0 else "-" + oct(n)[3:])
 print("Hex:", hex(n)[2:].upper() if n >= 0 else "-" + hex(n)[3:].upper())
+''',
+    ),
+    OfflineTemplate(
+        name="موجب أو سالب أو صفر",
+        keywords=("موجب", "سالب", "صفر", "positive", "negative", "zero"),
+        code='''n = float(input("Enter a number: "))
+
+if n > 0:
+    print(f"{n} is Positive")
+elif n < 0:
+    print(f"{n} is Negative")
+else:
+    print("The number is Zero")
+''',
+    ),
+    OfflineTemplate(
+        name="مجموع الأرقام من 1 إلى N",
+        keywords=("من 1 الي", "من 1 الى", "مجموع الارقام", "sum 1 to", "sum of n"),
+        code='''n = int(input("Enter a positive integer N: "))
+
+if n < 1:
+    print("Please enter a number >= 1.")
+else:
+    total = sum(range(1, n + 1))
+    print(f"Sum from 1 to {n} = {total}")
+''',
+    ),
+    OfflineTemplate(
+        name="تبديل رقمين (Swap)",
+        keywords=("تبديل رقمين", "بدل رقمين", "تبديل", "بدل", "swap", "swap two"),
+        code='''a = input("Enter first value (a): ")
+b = input("Enter second value (b): ")
+
+print(f"Before swap: a = {a}, b = {b}")
+a, b = b, a
+print(f"After swap:  a = {a}, b = {b}")
 ''',
     ),
 ]
