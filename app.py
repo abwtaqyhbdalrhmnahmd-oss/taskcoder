@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 import tkinter as tk
+import webbrowser
 from pathlib import Path
 from tkinter import filedialog, messagebox, scrolledtext, ttk
 
@@ -94,12 +95,27 @@ class SettingsDialog(tk.Toplevel):
 
         tk.Label(
             pad,
-            text="من غير API Key التول بتشتغل بالوضع الأوفلاين على التاسكات الأساسية.\n"
-            "تقدر تجيب مفتاح Gemini مجاني من: aistudio.google.com/apikey",
+            text="من غير API Key التول بتشتغل بالوضع الأوفلاين على القوالب الأساسية.\n"
+            "عشان تحل أي تاسك، اعمل مفتاح Gemini مجاني من Google AI Studio:",
             bg=BG_PANEL,
             fg=TEXT_MUTED,
             font=SMALL_FONT,
             justify="right",
+        ).pack(anchor="e", pady=(0, 6))
+
+        tk.Button(
+            pad,
+            text="🌐 افتح صفحة مفتاح Gemini المجاني (aistudio.google.com)",
+            command=lambda: webbrowser.open("https://aistudio.google.com/apikey"),
+            bg=BG_INPUT,
+            fg="#79C0FF",
+            activebackground=BG_BUTTON_HOVER,
+            activeforeground="#FFFFFF",
+            relief="flat",
+            font=SMALL_FONT,
+            padx=10,
+            pady=5,
+            cursor="hand2",
         ).pack(anchor="e", pady=(0, 12))
 
         # Provider selector
@@ -262,9 +278,9 @@ class TaskCoderApp:
         self._bind_shortcuts()
         self._refresh_mode_badge()
         self._append_output(
-            "مرحباً يا عبد الرحمن 👋\n"
-            "اكتب التاسك اللي محتاجه فوق واضغط «اعمل الكود»، أو جرب أي زر من الأمثلة الجاهزة.\n"
-            "لو حابب التول تحل أي تاسك غير القوالب الأوفلاين، ضيف مفتاح Gemini المجاني من «⚙ الإعدادات».\n\n",
+            "Welcome to TaskCoder! (Offline templates ready)\n"
+            "Type a task above and click «اعمل الكود», or try a quick example.\n"
+            "For ANY custom task, click «⚙ الإعدادات» and add a free Gemini API key.\n\n",
             "info",
         )
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
@@ -397,7 +413,7 @@ class TaskCoderApp:
             chip.pack(side="left", padx=2)
 
         # Split pane: Code Editor | Output Console
-        paned = tk.PanedWindow(
+        self.paned = tk.PanedWindow(
             self.root,
             orient="horizontal",
             bg=BG_MAIN,
@@ -405,10 +421,10 @@ class TaskCoderApp:
             sashrelief="flat",
             borderwidth=0,
         )
-        paned.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+        self.paned.pack(fill="both", expand=True, padx=12, pady=(0, 12))
 
         # Left Pane: Code Editor
-        code_panel = tk.Frame(paned, bg=BG_PANEL, padx=10, pady=10)
+        code_panel = tk.Frame(self.paned, bg=BG_PANEL, padx=10, pady=10)
         code_bar = tk.Frame(code_panel, bg=BG_PANEL)
         code_bar.pack(fill="x", pady=(0, 6))
 
@@ -417,18 +433,18 @@ class TaskCoderApp:
         )
 
         self.run_btn = self._make_button(
-            code_bar, "▶ تشغيل (F5)", self._on_run, bg=SUCCESS_DARK, hover_bg=SUCCESS, bold=True, padx=12, pady=4
+            code_bar, "▶ تشغيل", self._on_run, bg=SUCCESS_DARK, hover_bg=SUCCESS, bold=True, padx=10, pady=4
         )
         self.run_btn.pack(side="right", padx=(4, 0))
 
         self.stop_btn = self._make_button(
-            code_bar, "■ إيقاف", self._on_stop, bg=BG_BUTTON, hover_bg=DANGER, padx=10, pady=4
+            code_bar, "■ إيقاف", self._on_stop, bg=BG_BUTTON, hover_bg=DANGER, padx=8, pady=4
         )
         self.stop_btn.configure(state="disabled")
         self.stop_btn.pack(side="right", padx=(4, 0))
 
         self.fix_btn = self._make_button(
-            code_bar, "🔧 إصلاح الخطأ", self._on_fix_error, bg=BG_BUTTON, padx=10, pady=4
+            code_bar, "🔧 إصلاح", self._on_fix_error, bg=BG_BUTTON, padx=8, pady=4
         )
         self.fix_btn.configure(state="disabled")
         self.fix_btn.pack(side="right", padx=(4, 0))
@@ -456,9 +472,9 @@ class TaskCoderApp:
         self.code_editor.pack(fill="both", expand=True)
 
         # Right Pane: Output & Interactive Console
-        out_panel = tk.Frame(paned, bg=BG_PANEL, padx=10, pady=10)
+        out_panel = tk.Frame(self.paned, bg=BG_PANEL, padx=10, pady=10)
         out_bar = tk.Frame(out_panel, bg=BG_PANEL)
-        out_bar.pack(fill="x", pady=(0, 6))
+        out_bar.pack(side="top", fill="x", pady=(0, 6))
 
         tk.Label(out_bar, text="النتيجة (Console):", bg=BG_PANEL, fg=TEXT_PRIMARY, font=UI_FONT_BOLD).pack(
             side="left"
@@ -466,32 +482,13 @@ class TaskCoderApp:
         self.status_label = tk.Label(out_bar, text="جاهز", bg=BG_INPUT, fg=TEXT_MUTED, font=SMALL_FONT, padx=8, pady=2)
         self.status_label.pack(side="left", padx=(8, 0))
 
-        self._make_button(out_bar, "مسح النتيجة", self._clear_output, bg=BG_BUTTON, padx=8, pady=4).pack(
+        self._make_button(out_bar, "مسح", self._clear_output, bg=BG_BUTTON, padx=8, pady=4).pack(
             side="right"
         )
 
-        self.output_text = scrolledtext.ScrolledText(
-            out_panel,
-            bg=BG_EDITOR,
-            fg="#D8DEE9",
-            insertbackground="#FFFFFF",
-            relief="flat",
-            font=CODE_FONT,
-            wrap="word",
-            state="disabled",
-            padx=10,
-            pady=10,
-        )
-        self.output_text.pack(fill="both", expand=True)
-        self.output_text.tag_configure("stdout", foreground="#E6EDF3")
-        self.output_text.tag_configure("user_input", foreground="#7EE787")
-        self.output_text.tag_configure("info", foreground="#79C0FF")
-        self.output_text.tag_configure("error", foreground="#FF7B72")
-        self.output_text.tag_configure("success", foreground="#56D364")
-
-        # Interactive stdin bar
+        # Pack stdin bar at bottom FIRST so it is never clipped on smaller windows
         stdin_row = tk.Frame(out_panel, bg=BG_PANEL)
-        stdin_row.pack(fill="x", pady=(8, 0))
+        stdin_row.pack(side="bottom", fill="x", pady=(8, 0))
         tk.Label(stdin_row, text="إدخال (input):", bg=BG_PANEL, fg=TEXT_MUTED, font=SMALL_FONT).pack(
             side="left", padx=(0, 6)
         )
@@ -510,8 +507,39 @@ class TaskCoderApp:
         )
         self.send_btn.pack(side="right")
 
-        paned.add(code_panel, minsize=380, width=520)
-        paned.add(out_panel, minsize=340, width=480)
+        self.output_text = scrolledtext.ScrolledText(
+            out_panel,
+            bg=BG_EDITOR,
+            fg="#D8DEE9",
+            insertbackground="#FFFFFF",
+            relief="flat",
+            font=CODE_FONT,
+            wrap="word",
+            state="disabled",
+            padx=10,
+            pady=10,
+        )
+        self.output_text.pack(side="top", fill="both", expand=True)
+        self.output_text.tag_configure("stdout", foreground="#E6EDF3")
+        self.output_text.tag_configure("user_input", foreground="#7EE787")
+        self.output_text.tag_configure("info", foreground="#79C0FF")
+        self.output_text.tag_configure("error", foreground="#FF7B72")
+        self.output_text.tag_configure("success", foreground="#56D364")
+        self.output_text.tag_configure("rtl_info", foreground="#79C0FF", justify="right")
+        self.output_text.tag_configure("rtl_error", foreground="#FF7B72", justify="right")
+        self.output_text.tag_configure("rtl_success", foreground="#56D364", justify="right")
+
+        self.paned.add(code_panel, minsize=440, stretch="always")
+        self.paned.add(out_panel, minsize=380, stretch="always")
+        self.root.after(80, self._set_initial_sash)
+
+    def _set_initial_sash(self) -> None:
+        try:
+            total_w = self.paned.winfo_width()
+            if total_w > 600:
+                self.paned.sash_place(0, int(total_w * 0.52), 0)
+        except tk.TclError:
+            pass
 
     def _make_button(
         self,
@@ -614,11 +642,20 @@ class TaskCoderApp:
                 return
 
             self._append_output(
-                "\n[تنبيه] التاسك ده مش موجود في القوالب الأوفلاين.\n"
-                "افتح «⚙ الإعدادات» وضيف مفتاح Gemini API مجاني من aistudio.google.com/apikey عشان أقدر أكتب لك أي تاسك تطلبه.\n",
+                "\n[Offline Mode] This task is not in the built-in offline templates.\n"
+                "To solve ANY task automatically:\n"
+                "  1) Click Settings (top right).\n"
+                "  2) Open https://aistudio.google.com/apikey and copy a FREE Gemini key.\n"
+                "  3) Paste it and click Save.\n",
                 "error",
             )
             self._set_status("يحتاج API Key", WARNING)
+            if messagebox.askyesno(
+                "تفعيل الذكاء الاصطناعي",
+                "التاسك ده مش موجود في القوالب الأوفلاين.\n"
+                "تحب أفتح لك «الإعدادات» دلوقتي عشان تضيف مفتاح Gemini المجاني؟",
+            ):
+                self._open_settings()
             return
 
         # Generate with configured AI provider in a background thread
